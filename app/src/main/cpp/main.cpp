@@ -1,6 +1,3 @@
-#define XR_USE_PLATFORM_ANDROID
-#define XR_USE_GRAPHICS_API_OPENGL_ES
-
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES3/gl3.h>
@@ -403,7 +400,7 @@ public:
             int events = 0;
             android_poll_source* source = nullptr;
             const int timeout = resumed_ ? 0 : -1;
-            while (ALooper_pollAll(timeout, nullptr, &events, reinterpret_cast<void**>(&source)) >= 0) {
+            while (ALooper_pollOnce(timeout, nullptr, &events, reinterpret_cast<void**>(&source)) >= 0) {
                 if (source) source->process(app_, source);
                 if (app_->destroyRequested != 0) break;
                 if (timeout == 0) break;
@@ -859,7 +856,7 @@ private:
             };
             game_.BuildScene(vertices, headPosition, headForward);
             glUseProgram(program_);
-            glUniformMatrix4fv(mvpLocation_, 1, GL_FALSE, vp.m, 0);
+            glUniformMatrix4fv(mvpLocation_, 1, GL_FALSE, vp.m);
             glBindVertexArray(vao_);
             glBindBuffer(GL_ARRAY_BUFFER, vbo_);
             glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(Vertex), vertices.data(), GL_STREAM_DRAW);
@@ -949,7 +946,6 @@ private:
 }  // namespace
 
 extern "C" void android_main(android_app* app) {
-    app_dummy();
     QuestApp quest(app);
     quest.Run();
 }
