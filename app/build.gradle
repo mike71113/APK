@@ -1,0 +1,16 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.mike71113.glassbound"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.mike71113.glassbound"
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName "1.0"
+    }
+}
