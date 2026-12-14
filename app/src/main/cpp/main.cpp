@@ -270,15 +270,22 @@ public:
             Vec3 forward{headForward.x, 0, headForward.z};
             const float length = std::max(0.001f, LengthXZ(forward));
             forward = Scale(forward, 1.0f / length);
-            const Vec3 hand = Add(headPosition, Scale(forward, 0.55f));
+            const Vec3 right{forward.z, 0, -forward.x};
+            const Vec3 hand = Add(Add(headPosition, Scale(forward, 0.45f)),
+                                  Add(Scale(right, 0.18f), {0, -0.3f, 0}));
             const Vec3 weapon = Add(hand, Scale(forward, 0.65f));
             AddLine(vertices, hand, weapon, black);
-            AddLine(vertices, {hand.x - 0.08f, hand.y, hand.z}, {hand.x + 0.08f, hand.y, hand.z}, black);
+            AddLine(vertices, Sub(hand, Scale(right, 0.08f)), Add(hand, Scale(right, 0.08f)), black);
         } else {
-            AddLine(vertices, {headPosition.x - 0.22f, headPosition.y - 0.32f, headPosition.z - 0.25f},
-                    {headPosition.x - 0.10f, headPosition.y - 0.48f, headPosition.z - 0.52f}, black);
-            AddLine(vertices, {headPosition.x + 0.22f, headPosition.y - 0.32f, headPosition.z - 0.25f},
-                    {headPosition.x + 0.10f, headPosition.y - 0.48f, headPosition.z - 0.52f}, black);
+            Vec3 forward{headForward.x, 0, headForward.z};
+            forward = Scale(forward, 1.0f / std::max(0.001f, LengthXZ(forward)));
+            const Vec3 right{forward.z, 0, -forward.x};
+            for (float side : {-1.0f, 1.0f}) {
+                const Vec3 shoulder = Add(Add(headPosition, Scale(right, side * 0.22f)), {0, -0.3f, 0});
+                const Vec3 fist = Add(Add(headPosition, Scale(right, side * 0.12f)),
+                                      Add(Scale(forward, 0.42f), {0, -0.5f, 0}));
+                AddLine(vertices, shoulder, fist, black);
+            }
         }
     }
 
@@ -400,11 +407,10 @@ public:
             int events = 0;
             android_poll_source* source = nullptr;
             const int timeout = resumed_ ? 0 : -1;
-            while (ALooper_pollOnce(timeout, nullptr, &events, reinterpret_cast<void**>(&source)) >= 0) {
-                if (source) source->process(app_, source);
-                if (app_->destroyRequested != 0) break;
-                if (timeout == 0) break;
-            }
+            const int pollResult =
+                ALooper_pollOnce(timeout, nullptr, &events, reinterpret_cast<void**>(&source));
+            if (pollResult >= 0 && source) source->process(app_, source);
+            if (app_->destroyRequested != 0) break;
             PollXrEvents();
             if (sessionRunning_ && resumed_) RenderFrame();
             else if (resumed_) std::this_thread::sleep_for(std::chrono::milliseconds(2));

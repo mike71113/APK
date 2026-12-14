@@ -25,4 +25,5 @@ it as the `glassbound-quest-debug-apk` artifact.
 Install the debug APK on a Quest 2, Quest 3/3S, or Quest Pro using a sideloading
 tool such as SideQuest or ADB, then launch it from Unknown Sources. This is an
 early prototype; use guardian boundaries and keep play sessions in a clear
-area.
+area. The previous phone/Cardboard APK is retained as
+`dist/GlassboundVR-Phone.apk`.
